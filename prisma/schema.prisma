@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id        String     @id @default(cuid())
+  name      String
+  phone     String     @unique
+  grade     String
+  field     String
+  passHash  String
+  createdAt DateTime   @default(now())
+  purchases Purchase[]
+  results   Result[]
+  mbti      MbtiResult[]
+  holland   HollandResult[]
+  rishe     RisheRequest[]
+}
+
+// هر ردیف = یک تلاش برای خرید یک آزمون. دسترسی فقط با status = PAID فعال می‌شود.
+model Purchase {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  examKey   String // مسیر آزمون، مثل: davazdahom/riyazi/ghalamchi/first-half/hendese-3-riyazi/lesson1
+  amount    Int // ریال
+  authority String    @unique
+  status    String    @default("PENDING") // PENDING (منتظر رسید) | RECEIPT (رسید رسیده، منتظر تأیید) | PAID | REJECTED
+  refId     String?
+  createdAt DateTime  @default(now())
+  paidAt    DateTime?
+  receipt     Bytes?   // تصویر یا PDF رسید واریز
+  receiptMime String?
+  receiptAt   DateTime?
+
+  @@index([userId, examKey, status])
+}
+
+model Result {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  examKey   String
+  correct   Int
+  total     Int
+  percent   Int
+  createdAt DateTime @default(now())
+
+  @@index([userId, examKey])
+}
+
+model MbtiResult {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  type      String
+  scores    String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model HollandResult {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  code      String
+  scores    String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model RisheRequest {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  answers     String
+  status      String    @default("NEW")
+  response    String?
+  createdAt   DateTime  @default(now())
+  respondedAt DateTime?
+
+  @@index([userId])
+}

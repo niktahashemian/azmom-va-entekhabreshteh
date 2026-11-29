@@ -1,0 +1,6 @@
+import { requireExamAccess } from '../../../../../../../lib/ExamGate';
+
+export default async function ExamLayout({ children }: { children: React.ReactNode }) {
+  await requireExamAccess("yazdahom/tajrobi/maz/first-half/fizik-2-tajrobi/lesson2");
+  return <>{children}</>;
+}
